@@ -1,0 +1,86 @@
+# ============ Gradle ============
+.gradle/
+build/
+*/build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+
+# ============ Gradle Wrapper (keep wrapper, ignore downloaded distribution) ============
+gradle-wrapper.jar
+gradle-*.zip
+gradle-*/
+
+# ============ Local configuration ============
+local.properties
+keystore.properties
+*.keystore
+*.jks
+
+# ============ IDE ============
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.swp
+*.swo
+
+# ============ OS ============
+.DS_Store
+Thumbs.db
+
+# ============ JDK / Build tools (downloaded) ============
+jdk-*/
+jdk*.tar.gz
+*.tar.gz
+
+# ============ Native libraries (built artifacts, not source) ============
+app/libs/*.aar
+app/src/main/jniLibs/*/*.so
+app/src/main/jniLibs/*/lib*.so
+
+# ============ Android ============
+*.apk
+*.ap_
+*.aab
+*.so
+*.dex
+*.class
+*.jar
+
+# ============ Test / Coverage ============
+jacoco*.exec
+jacoco*.html
+coverage/
+*.ec
+
+# ============ Logs ============
+*.log
+*.out
+
+# ============ Temporary ============
+*.tmp
+*.temp
+*.bak
+*~
+
+# ============ Kotlin ============
+*.kotlin_module
+
+# ============ CMake / NDK ============
+.cmake/
+.cxx/
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.ninja
+build.ninja
+
+# ============ Secrets (never commit) ============
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets.*
+*.env.secret

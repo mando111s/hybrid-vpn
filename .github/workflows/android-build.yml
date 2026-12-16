@@ -1,0 +1,225 @@
+name: Android Build
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Build type'
+        required: true
+        default: 'debug'
+        type: choice
+        options:
+          - debug
+          - release
+
+env:
+  JAVA_VERSION: '21'
+  GRADLE_VERSION: '8.10'
+  ANDROID_SDK_VERSION: '34'
+  NDK_VERSION: '26.1.10909125'
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    permissions:
+      contents: read
+
+    steps:
+      # ============ Checkout ============
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # ============ Setup JDK ============
+      - name: Setup JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: 'gradle'
+
+      # ============ Setup Android SDK ============
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: ${{ env.ANDROID_SDK_VERSION }}
+          ndk-version: ${{ env.NDK_VERSION }}
+          cmdline-tools-version: 'latest'
+
+      # ============ Cache Gradle ============
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      # ============ Cache NDK ============
+      - name: Cache NDK
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/android-ndk
+          key: ${{ runner.os }}-ndk-${{ env.NDK_VERSION }}
+          restore-keys: |
+            ${{ runner.os }}-ndk-
+
+      # ============ Setup Go (for gomobile - optional, native libs pre-built) ============
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          cache: false
+
+      # ============ Configure Git ============
+      - name: Configure Git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      # ============ Check native libraries ============
+      - name: Verify native libraries
+        run: |
+          echo "=== Checking native libraries ==="
+          ls -la app/libs/ 2>/dev/null || echo "app/libs/ not found"
+          ls -la app/src/main/jniLibs/ 2>/dev/null || echo "app/src/main/jniLibs/ not found"
+
+          # Check for required native libraries
+          MISSING=0
+
+          if [ ! -f "app/libs/yggstack.aar" ]; then
+            echo "⚠️  WARNING: app/libs/yggstack.aar not found (will need to be built separately)"
+            MISSING=1
+          else
+            echo "✓ Found app/libs/yggstack.aar"
+          fi
+
+          if [ ! -f "app/libs/libbox.aar" ]; then
+            echo "⚠️  WARNING: app/libs/libbox.aar not found (will need to be built separately)"
+            MISSING=1
+          else
+            echo "✓ Found app/libs/libbox.aar"
+          fi
+
+          for ARCH in arm64-v8a armeabi-v7a; do
+            if [ ! -f "app/src/main/jniLibs/$ARCH/libhev-socks5-tunnel.so" ]; then
+              echo "⚠️  WARNING: app/src/main/jniLibs/$ARCH/libhev-socks5-tunnel.so not found"
+              MISSING=1
+            else
+              echo "✓ Found app/src/main/jniLibs/$ARCH/libhev-socks5-tunnel.so"
+            fi
+          done
+
+          if [ $MISSING -eq 1 ]; then
+            echo ""
+            echo "==========================================="
+            echo "Some native libraries are missing!"
+            echo "The build may fail or produce non-functional APK."
+            echo "See BUILD_NATIVE_LIBS.md for build instructions."
+            echo "==========================================="
+          fi
+
+      # ============ Make gradlew executable ============
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      # ============ Build Debug APK ============
+      - name: Build Debug APK
+        if: github.event.inputs.build_type != 'release' || github.event_name != 'workflow_dispatch'
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.parallel=true -Dorg.gradle.configureondemand=true"
+
+      # ============ Build Release APK ============
+      - name: Build Release APK
+        if: github.event.inputs.build_type == 'release' && github.event_name == 'workflow_dispatch'
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.parallel=true -Dorg.gradle.configureondemand=true"
+
+      # ============ Run Tests ============
+      - name: Run Unit Tests
+        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
+        continue-on-error: true
+
+      # ============ Lint ============
+      - name: Run Lint
+        run: ./gradlew lintDebug --no-daemon --stacktrace
+        continue-on-error: true
+
+      # ============ Upload Debug APK ============
+      - name: Upload Debug APK
+        if: always() && github.event.inputs.build_type != 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 30
+          compression-level: 6
+
+      # ============ Upload Release APK ============
+      - name: Upload Release APK
+        if: always() && github.event.inputs.build_type == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: app/build/outputs/apk/release/*.apk
+          retention-days: 30
+          compression-level: 6
+
+      # ============ Upload Lint Report ============
+      - name: Upload Lint Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-debug.html
+          retention-days: 7
+
+      # ============ Upload Test Results ============
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: app/build/reports/tests/
+          retention-days: 7
+
+      # ============ Summary ============
+      - name: Build Summary
+        if: always()
+        run: |
+          echo "## Build Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Artifact | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|----------|--------|" >> $GITHUB_STEP_SUMMARY
+
+          if [ -f "app/build/outputs/apk/debug/app-debug.apk" ]; then
+            SIZE=$(du -h app/build/outputs/apk/debug/app-debug.apk | cut -f1)
+            echo "| Debug APK | ✅ Built ($SIZE) |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| Debug APK | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [ -f "app/build/outputs/apk/release/app-release.apk" ]; then
+            SIZE=$(du -h app/build/outputs/apk/release/app-release.apk | cut -f1)
+            echo "| Release APK | ✅ Built ($SIZE) |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| Release APK | ⏭️ Not built |" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Branch:** ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Workflow:** ${{ github.workflow }}" >> $GITHUB_STEP_SUMMARY

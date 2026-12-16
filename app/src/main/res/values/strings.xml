@@ -1,0 +1,109 @@
+<resources>
+    <string name="app_name">HybridVPN</string>
+
+    <!-- Main Screen -->
+    <string name="tab_cascade">Каскад</string>
+    <string name="tab_yggstack">Yggstack</string>
+    <string name="tab_singbox">sing-box</string>
+    <string name="tab_sockstun">SocksTun</string>
+    <string name="tab_settings">Настройки</string>
+
+    <!-- Cascade Screen -->
+    <string name="cascade_start">Старт</string>
+    <string name="cascade_stop">Стоп</string>
+    <string name="cascade_restarting">Перезапуск…</string>
+    <string name="cascade_status_waiting">Ожидание</string>
+    <string name="cascade_status_starting">Запуск…</string>
+    <string name="cascade_status_running">Работает</string>
+    <string name="cascade_status_error">Ошибка</string>
+    <string name="cascade_speed_rx">RX: %s</string>
+    <string name="cascade_speed_tx">TX: %s</string>
+    <string name="cascade_last_error">Последняя ошибка: %s</string>
+    <string name="cascade_restart_count">Перезапусков: %d</string>
+
+    <!-- Yggstack Section -->
+    <string name="yggstack_config_title">Настройка</string>
+    <string name="yggstack_diagnostics_title">Диагностика</string>
+    <string name="yggstack_system_title">Система</string>
+    <string name="yggstack_connection_method">Способ соединения</string>
+    <string name="yggstack_peers">Пиры</string>
+    <string name="yggstack_local_port">Локальный порт</string>
+    <string name="yggstack_local_address">Локальный адрес</string>
+    <string name="yggstack_private_key">Приватный ключ</string>
+    <string name="yggstack_generate_key">Сгенерировать ключ</string>
+
+    <!-- sing-box Section -->
+    <string name="singbox_profiles">Профили</string>
+    <string name="singbox_active_profile">Активный профиль</string>
+    <string name="singbox_add_profile">Добавить профиль</string>
+    <string name="singbox_import_config">Импорт конфигурации</string>
+    <string name="singbox_logs">Логи ядра</string>
+    <string name="singbox_settings">Настройки приложения</string>
+
+    <!-- SocksTun Section -->
+    <string name="sockstun_socks_address">Адрес SOCKS</string>
+    <string name="sockstun_socks_udp_address">UDP-адрес SOCKS</string>
+    <string name="sockstun_socks_port">Порт SOCKS</string>
+    <string name="sockstun_socks_username">Имя пользователя SOCKS</string>
+    <string name="sockstun_socks_password">Пароль SOCKS</string>
+    <string name="sockstun_dns_ipv4">DNS IPv4</string>
+    <string name="sockstun_dns_ipv6">DNS IPv6</string>
+    <string name="sockstun_remote_dns">Удалённый DNS</string>
+    <string name="sockstun_udp_over_tcp">UDP через TCP</string>
+    <string name="sockstun_select_apps">Выбор приложений</string>
+    <string name="sockstun_global_mode">Глобальный режим</string>
+    <string name="sockstun_per_app_mode">Per-App режим</string>
+
+    <!-- General Settings -->
+    <string name="settings_autostart">Запускать сервис при загрузке телефона</string>
+    <string name="settings_watchdog_interval">Интервал проверки (сек)</string>
+    <string name="settings_watchdog_delay">Задержка перед перезапуском (сек)</string>
+    <string name="settings_battery_optimization">Настройки батареи</string>
+    <string name="settings_autostart_system">Системные настройки автозапуска</string>
+
+    <!-- Status Messages -->
+    <string name="status_yggstack_starting">Запуск Yggstack…</string>
+    <string name="status_yggstack_running">Yggstack работает</string>
+    <string name="status_yggstack_error">Ошибка Yggstack: %s</string>
+    <string name="status_singbox_starting">Запуск sing-box…</string>
+    <string name="status_singbox_running">sing-box работает</string>
+    <string name="status_singbox_error">Ошибка sing-box: %s</string>
+    <string name="status_sockstun_starting">Запуск SocksTun…</string>
+    <string name="status_sockstun_running">SocksTun работает</string>
+    <string name="status_sockstun_error">Ошибка SocksTun: %s</string>
+
+    <!-- Error Messages -->
+    <string name="error_yggstack_peers">Не удалось установить соединение с пирами/сервером Yggdrasil</string>
+    <string name="error_yggstack_port">Порт занят / ошибка конфигурации Yggstack</string>
+    <string name="error_singbox_config">Ошибка в файле настроек sing-box</string>
+    <string name="error_singbox_connection">Нет связи с удалённым сервером sing-box</string>
+    <string name="error_sockstun_vpn">Не удалось поднять VPN-интерфейс</string>
+    <string name="error_sockstun_socks">SOCKS порт недоступен</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_cascade">Каскад VPN</string>
+    <string name="notification_channel_yggstack">Yggstack</string>
+    <string name="notification_title">HybridVPN</string>
+    <string name="notification_running">Каскад активен</string>
+    <string name="notification_stopped">Каскад остановлен</string>
+    <string name="notification_error">Ошибка: %s</string>
+    <string name="notification_waiting_for_peers">Ожидание пиров Yggdrasil…</string>
+
+    <!-- Actions -->
+    <string name="action_start">Старт</string>
+    <string name="action_stop">Стоп</string>
+    <string name="action_restart">Перезапуск</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_edit">Редактировать</string>
+
+    <!-- Common -->
+    <string name="enabled">Включено</string>
+    <string name="disabled">Выключено</string>
+    <string name="yes">Да</string>
+    <string name="no">Нет</string>
+    <string name="ok">ОК</string>
+    <string name="loading">Загрузка…</string>
+    <string name="none">Нет</string>
+</resources>
