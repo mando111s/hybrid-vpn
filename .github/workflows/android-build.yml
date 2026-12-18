@@ -21,6 +21,7 @@ env:
   GRADLE_VERSION: '8.10'
   ANDROID_SDK_VERSION: '34'
   NDK_VERSION: '26.1.10909125'
+  CMAKE_VERSION: '3.22.1'
 
 jobs:
   build:
@@ -35,8 +36,6 @@ jobs:
       # ============ Checkout ============
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
       # ============ Setup JDK ============
       - name: Setup JDK ${{ env.JAVA_VERSION }}
@@ -48,11 +47,74 @@ jobs:
 
       # ============ Setup Android SDK ============
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v2
         with:
           api-level: ${{ env.ANDROID_SDK_VERSION }}
           ndk-version: ${{ env.NDK_VERSION }}
-          cmdline-tools-version: 'latest'
+          cmake-version: ${{ env.CMAKE_VERSION }}
+
+      # ============ Install NDK ============
+      - name: Install Android NDK
+        run: |
+          echo "y" | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "ndk;${NDK_VERSION}" >/dev/null 2>&1 || true
+          echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> $GITHUB_ENV
+          echo "ANDROID_NDK=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> $GITHUB_ENV
+          ls ${ANDROID_HOME}/ndk/ || echo "ndk dir empty"
+          ls ${ANDROID_HOME}/cmdline-tools/ || echo "cmdline-tools dir empty"
+
+      # ============ Download native sources (hev-socks5-tunnel + submodules) ============
+      - name: Download native sources
+        run: |
+          set -e
+          CPP_DIR=app/src/main/cpp
+          rm -rf "$CPP_DIR" "$CPP_DIR.tmp"
+          mkdir -p "$CPP_DIR.tmp"
+          cd "$CPP_DIR.tmp"
+
+          # hev-socks5-tunnel (main tunnel sources)
+          echo ">>> Downloading hev-socks5-tunnel"
+          curl -fsSL -o tunnel.zip "https://github.com/heiher/hev-socks5-tunnel/archive/refs/heads/main.zip"
+          unzip -q tunnel.zip
+          TUNNEL_DIR=$(ls -d hev-socks5-tunnel-* | head -1)
+          mkdir -p "$CPP_DIR/hev-socks5-tunnel"
+          cp -a "$TUNNEL_DIR/." "$CPP_DIR/hev-socks5-tunnel/"
+
+          # lwip
+          echo ">>> Downloading lwip"
+          curl -fsSL -o lwip.zip "https://github.com/heiher/lwip/archive/refs/heads/main.zip"
+          unzip -q lwip.zip
+          LWIP_DIR=$(ls -d lwip-* | head -1)
+          mkdir -p "$CPP_DIR/lwip"
+          cp -a "$LWIP_DIR/." "$CPP_DIR/lwip/"
+
+          # hev-task-system
+          echo ">>> Downloading hev-task-system"
+          curl -fsSL -o tasksys.zip "https://github.com/heiher/hev-task-system/archive/refs/heads/main.zip"
+          unzip -q tasksys.zip
+          TSYS_DIR=$(ls -d hev-task-system-* | head -1)
+          mkdir -p "$CPP_DIR/hev-task-system"
+          cp -a "$TSYS_DIR/." "$CPP_DIR/hev-task-system/"
+
+          # yaml
+          echo ">>> Downloading yaml"
+          curl -fsSL -o yaml.zip "https://github.com/heiher/yaml/archive/refs/heads/main.zip"
+          unzip -q yaml.zip
+          YAML_DIR=$(ls -d yaml-* | head -1)
+          mkdir -p "$CPP_DIR/yaml"
+          cp -a "$YAML_DIR/." "$CPP_DIR/yaml/"
+
+          # hev-socks5-core (goes into hev-socks5-tunnel/src/core/)
+          echo ">>> Downloading hev-socks5-core"
+          curl -fsSL -o core.zip "https://github.com/heiher/hev-socks5-core/archive/refs/heads/main.zip"
+          unzip -q core.zip
+          CORE_DIR=$(ls -d hev-socks5-core-* | head -1)
+          mkdir -p "$CPP_DIR/hev-socks5-tunnel/src/core"
+          cp -a "$CORE_DIR/." "$CPP_DIR/hev-socks5-tunnel/src/core/"
+
+          cd ..
+          rm -rf "$CPP_DIR.tmp"
+          echo "=== Final cpp structure ==="
+          find "$CPP_DIR" -maxdepth 2 -type d | sort
 
       # ============ Cache Gradle ============
       - name: Cache Gradle packages
@@ -65,70 +127,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      # ============ Cache NDK ============
-      - name: Cache NDK
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/android-ndk
-          key: ${{ runner.os }}-ndk-${{ env.NDK_VERSION }}
-          restore-keys: |
-            ${{ runner.os }}-ndk-
-
-      # ============ Setup Go (for gomobile - optional, native libs pre-built) ============
+      # ============ Setup Go (for gomobile - optional) ============
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
           go-version: '1.22'
           cache: false
-
-      # ============ Configure Git ============
-      - name: Configure Git
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-
-      # ============ Check native libraries ============
-      - name: Verify native libraries
-        run: |
-          echo "=== Checking native libraries ==="
-          ls -la app/libs/ 2>/dev/null || echo "app/libs/ not found"
-          ls -la app/src/main/jniLibs/ 2>/dev/null || echo "app/src/main/jniLibs/ not found"
-
-          # Check for required native libraries
-          MISSING=0
-
-          if [ ! -f "app/libs/yggstack.aar" ]; then
-            echo "⚠️  WARNING: app/libs/yggstack.aar not found (will need to be built separately)"
-            MISSING=1
-          else
-            echo "✓ Found app/libs/yggstack.aar"
-          fi
-
-          if [ ! -f "app/libs/libbox.aar" ]; then
-            echo "⚠️  WARNING: app/libs/libbox.aar not found (will need to be built separately)"
-            MISSING=1
-          else
-            echo "✓ Found app/libs/libbox.aar"
-          fi
-
-          for ARCH in arm64-v8a armeabi-v7a; do
-            if [ ! -f "app/src/main/jniLibs/$ARCH/libhev-socks5-tunnel.so" ]; then
-              echo "⚠️  WARNING: app/src/main/jniLibs/$ARCH/libhev-socks5-tunnel.so not found"
-              MISSING=1
-            else
-              echo "✓ Found app/src/main/jniLibs/$ARCH/libhev-socks5-tunnel.so"
-            fi
-          done
-
-          if [ $MISSING -eq 1 ]; then
-            echo ""
-            echo "==========================================="
-            echo "Some native libraries are missing!"
-            echo "The build may fail or produce non-functional APK."
-            echo "See BUILD_NATIVE_LIBS.md for build instructions."
-            echo "==========================================="
-          fi
 
       # ============ Make gradlew executable ============
       - name: Make gradlew executable
@@ -139,6 +143,7 @@ jobs:
         if: github.event.inputs.build_type != 'release' || github.event_name != 'workflow_dispatch'
         run: ./gradlew assembleDebug --no-daemon --stacktrace
         env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
           GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.parallel=true -Dorg.gradle.configureondemand=true"
 
       # ============ Build Release APK ============
@@ -146,9 +151,10 @@ jobs:
         if: github.event.inputs.build_type == 'release' && github.event_name == 'workflow_dispatch'
         run: ./gradlew assembleRelease --no-daemon --stacktrace
         env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
           GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.parallel=true -Dorg.gradle.configureondemand=true"
 
-      # ============ Run Tests ============
+      # ============ Run Unit Tests ============
       - name: Run Unit Tests
         run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
         continue-on-error: true
@@ -157,6 +163,25 @@ jobs:
       - name: Run Lint
         run: ./gradlew lintDebug --no-daemon --stacktrace
         continue-on-error: true
+
+      # ============ Verify built native libraries ============
+      - name: Verify native libraries built
+        run: |
+          echo "=== Checking built native libraries ==="
+          for ARCH in arm64-v8a armeabi-v7a; do
+            if [ -f "app/src/main/jniLibs/$ARCH/libhev-socks5-tunnel.so" ]; then
+              echo "✓ Found app/src/main/jniLibs/$ARCH/libhev-socks5-tunnel.so"
+              ls -la "app/src/main/jniLibs/$ARCH/libhev-socks5-tunnel.so"
+            else
+              echo "✗ MISSING: app/src/main/jniLibs/$ARCH/libhev-socks5-tunnel.so"
+            fi
+          done
+          if [ ! -f "app/libs/yggstack.aar" ]; then
+            echo "⚠️  WARNING: app/libs/yggstack.aar not found (build separately from yggstack-android)"
+          fi
+          if [ ! -f "app/libs/libbox.aar" ]; then
+            echo "⚠️  WARNING: app/libs/libbox.aar not found (build separately from sing-box-for-android)"
+          fi
 
       # ============ Upload Debug APK ============
       - name: Upload Debug APK

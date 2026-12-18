@@ -24,7 +24,6 @@ import androidx.core.app.NotificationCompat
 import com.hybrid.vpn.BuildConfig
 import com.hybrid.vpn.R
 import com.hybrid.vpn.data.ConfigRepository
-import com.hybrid.vpn.data.PersistentLogger
 import com.hybrid.vpn.data.YggstackConfig
 import com.hybrid.vpn.engine.EngineFactory
 import com.hybrid.vpn.engine.NativeEngine

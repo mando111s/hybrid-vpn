@@ -28,7 +28,6 @@ import com.hybrid.vpn.aidl.ISingBoxCallback
 import com.hybrid.vpn.aidl.YggstackConfig
 import com.hybrid.vpn.aidl.SingBoxConfig
 import com.hybrid.vpn.data.ConfigRepository
-import com.hybrid.vpn.data.PersistentLogger
 import com.hybrid.vpn.data.YggstackConfig as DataYggstackConfig
 import com.hybrid.vpn.data.SingBoxConfig as DataSingBoxConfig
 import com.hybrid.vpn.data.SocksTunConfig

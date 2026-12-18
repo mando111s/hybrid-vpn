@@ -19,7 +19,6 @@ import com.hybrid.vpn.R
 import com.hybrid.vpn.aidl.HealthCheckResult
 import com.hybrid.vpn.aidl.ISingBoxCallback
 import com.hybrid.vpn.data.ConfigRepository
-import com.hybrid.vpn.data.PersistentLogger
 import com.hybrid.vpn.data.SocksTunConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

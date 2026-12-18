@@ -21,16 +21,22 @@ if(ANDROID)
     endif()
 endif()
 
+# Source root (hev-socks5-tunnel sources are expected here, downloaded by CI)
+set(TUNNEL_SRC ${CMAKE_CURRENT_SOURCE_DIR}/hev-socks5-tunnel/src)
+
 # Include directories
 include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/hev-socks5-tunnel
-    ${CMAKE_CURRENT_SOURCE_DIR}/hev-socks5-tunnel/hev-task-system
-    ${CMAKE_CURRENT_SOURCE_DIR}/hev-socks5-tunnel/lwip
-    ${CMAKE_CURRENT_SOURCE_DIR}/hev-socks5-tunnel/lwip/src/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/hev-socks5-tunnel/lwip/src/include/ipv4
-    ${CMAKE_CURRENT_SOURCE_DIR}/hev-socks5-tunnel/lwip/src/include/ipv6
-    ${CMAKE_CURRENT_SOURCE_DIR}/hev-socks5-tunnel/lwip/port/hev
+    ${TUNNEL_SRC}
+    ${TUNNEL_SRC}/misc
+    ${TUNNEL_SRC}/core/include
+    ${TUNNEL_SRC}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/lwip/src/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/lwip/src/ports/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/hev-task-system/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/hev-task-system/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/yaml/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/yaml/include
 )
 
 # Compiler definitions
@@ -110,40 +116,51 @@ add_compile_definitions(
     LWIP_TCP_MAX_SACK_NUM=4
 )
 
-# Source files
-file(GLOB_RECURSE HEV_TASK_SYSTEM_SOURCES
-    ${CMAKE_CURRENT_SOURCE_DIR}/hev-socks5-tunnel/hev-task-system/*.c
+# Source files — hev-socks5-tunnel core (+ hev-socks5-core under src/core/)
+file(GLOB_RECURSE TUNNEL_SOURCES
+    ${TUNNEL_SRC}/*.c
+    ${TUNNEL_SRC}/misc/*.c
+    ${TUNNEL_SRC}/core/*.c
 )
 
+# lwip core + netif + api + port (hev / unix)
 file(GLOB_RECURSE LWIP_CORE_SOURCES
-    ${CMAKE_CURRENT_SOURCE_DIR}/hev-socks5-tunnel/lwip/src/core/*.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/hev-socks5-tunnel/lwip/src/core/ipv4/*.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/hev-socks5-tunnel/lwip/src/core/ipv6/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/lwip/src/core/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/lwip/src/core/ipv4/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/lwip/src/core/ipv6/*.c
 )
 
 file(GLOB_RECURSE LWIP_NETIF_SOURCES
-    ${CMAKE_CURRENT_SOURCE_DIR}/hev-socks5-tunnel/lwip/src/netif/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/lwip/src/netif/*.c
 )
 
 file(GLOB_RECURSE LWIP_API_SOURCES
-    ${CMAKE_CURRENT_SOURCE_DIR}/hev-socks5-tunnel/lwip/src/api/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/lwip/src/api/*.c
 )
 
 file(GLOB_RECURSE LWIP_PORT_SOURCES
-    ${CMAKE_CURRENT_SOURCE_DIR}/hev-socks5-tunnel/lwip/port/hev/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/lwip/src/ports/hev/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/lwip/src/ports/unix/lib/*.c
 )
 
-file(GLOB_RECURSE HEV_SOCKS5_TUNNEL_SOURCES
-    ${CMAKE_CURRENT_SOURCE_DIR}/hev-socks5-tunnel/*.c
+# hev-task-system
+file(GLOB_RECURSE HEV_TASK_SYSTEM_SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/hev-task-system/src/*.c
 )
 
-# Create libraries
+# yaml
+file(GLOB_RECURSE YAML_SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/yaml/src/*.c
+)
+
+# Create static libraries
 add_library(hev-task-system STATIC ${HEV_TASK_SYSTEM_SOURCES})
 add_library(lwip STATIC ${LWIP_CORE_SOURCES} ${LWIP_NETIF_SOURCES} ${LWIP_API_SOURCES} ${LWIP_PORT_SOURCES})
-add_library(hev-socks5-tunnel STATIC ${HEV_SOCKS5_TUNNEL_SOURCES})
+add_library(yaml STATIC ${YAML_SOURCES})
+add_library(hev-socks5-tunnel STATIC ${TUNNEL_SOURCES})
 
 # Link dependencies
-target_link_libraries(hev-socks5-tunnel PUBLIC hev-task-system lwip)
+target_link_libraries(hev-socks5-tunnel PUBLIC hev-task-system lwip yaml)
 
 # Main shared library for JNI
 add_library(hev-socks5-tunnel-jni SHARED

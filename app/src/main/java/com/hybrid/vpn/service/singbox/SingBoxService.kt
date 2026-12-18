@@ -26,7 +26,6 @@ import com.hybrid.vpn.aidl.ISingBoxService
 import com.hybrid.vpn.aidl.SingBoxConfig
 import com.hybrid.vpn.aidl.HealthCheckResult
 import com.hybrid.vpn.data.ConfigRepository
-import com.hybrid.vpn.data.PersistentLogger
 import com.hybrid.vpn.data.SingBoxConfig as DataSingBoxConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

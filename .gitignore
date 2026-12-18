@@ -2,11 +2,9 @@
 .gradle/
 build/
 */build/
-!gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 
 # ============ Gradle Wrapper (keep wrapper, ignore downloaded distribution) ============
-gradle-wrapper.jar
 gradle-*.zip
 gradle-*/
 
@@ -47,6 +45,7 @@ app/src/main/jniLibs/*/lib*.so
 *.dex
 *.class
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
 
 # ============ Test / Coverage ============
 jacoco*.exec
