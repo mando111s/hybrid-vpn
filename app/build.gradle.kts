@@ -32,14 +32,6 @@ android {
             abiFilters("arm64-v8a", "armeabi-v7a")
         }
 
-        externalNativeBuild {
-            cmake {
-                version = "3.22.1"
-                arguments("-DANDROID_STL=c++_shared")
-                arguments("-DANDROID_PLATFORM=android-24")
-                arguments("-DCMAKE_BUILD_TYPE=Release")
-            }
-        }
     }
 
     signingConfigs {

@@ -29,8 +29,7 @@ include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${TUNNEL_SRC}
     ${TUNNEL_SRC}/misc
-    ${TUNNEL_SRC}/core/include
-    ${TUNNEL_SRC}/core/src
+    ${TUNNEL_SRC}/core
     ${CMAKE_CURRENT_SOURCE_DIR}/lwip/src/include
     ${CMAKE_CURRENT_SOURCE_DIR}/lwip/src/ports/include
     ${CMAKE_CURRENT_SOURCE_DIR}/hev-task-system/src
@@ -140,6 +139,7 @@ file(GLOB_RECURSE LWIP_API_SOURCES
 
 file(GLOB_RECURSE LWIP_PORT_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/lwip/src/ports/hev/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/lwip/src/ports/unix/*.c
     ${CMAKE_CURRENT_SOURCE_DIR}/lwip/src/ports/unix/lib/*.c
 )
 
