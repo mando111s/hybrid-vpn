@@ -23,6 +23,7 @@ env:
   NDK_VERSION: '26.1.10909125'
   CMAKE_VERSION: '3.22.1'
   BUILD_TOOLS_VERSION: '34.0.0'
+  CMDLINE_TOOLS_VERSION: '11076708'
 
 jobs:
   build:
@@ -46,84 +47,97 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
           cache: 'gradle'
 
-      # ============ Install Android SDK (command-line tools) ============
+      # ============ Install Android SDK command-line tools ============
       - name: Install Android SDK command-line tools
+        shell: bash {0}
         run: |
-          mkdir -p "$HOME/android-sdk/cmdline-tools"
-          cd "$HOME/android-sdk/cmdline-tools"
-          curl -fsSL -o cmdline-tools.zip "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
-          unzip -q cmdline-tools.zip
-          mv cmdline-tools latest
+          set -x
+          SDK_ROOT="$HOME/android-sdk"
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          cd "$SDK_ROOT/cmdline-tools"
+          curl -fsSL -o cmdline-tools.zip "https://dl.google.com/android/repository/commandlinetools-linux-${CMDLINE_TOOLS_VERSION}_latest.zip"
+          ls -la cmdline-tools.zip
+          unzip -o -q cmdline-tools.zip -d latest_tmp
+          mv latest_tmp latest
           rm -f cmdline-tools.zip
-          echo "ANDROID_SDK_ROOT=$HOME/android-sdk" >> $GITHUB_ENV
-          echo "ANDROID_HOME=$HOME/android-sdk" >> $GITHUB_ENV
-          echo "$HOME/android-sdk/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> $GITHUB_ENV
+          echo "ANDROID_HOME=$SDK_ROOT" >> $GITHUB_ENV
+          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          echo "=== SDK root contents ==="
+          ls -la "$SDK_ROOT"
+          echo "=== cmdline-tools contents ==="
+          ls -la "$SDK_ROOT/cmdline-tools/latest/bin"
 
       # ============ Install SDK components ============
       - name: Install Android SDK components
+        shell: bash {0}
         run: |
-          echo "y" | sdkmanager --sdk_root="$HOME/android-sdk" "platforms;android-${ANDROID_API_LEVEL}" >/dev/null 2>&1
-          echo "y" | sdkmanager --sdk_root="$HOME/android-sdk" "build-tools;${BUILD_TOOLS_VERSION}" >/dev/null 2>&1
-          echo "y" | sdkmanager --sdk_root="$HOME/android-sdk" "ndk;${NDK_VERSION}" >/dev/null 2>&1
-          echo "y" | sdkmanager --sdk_root="$HOME/android-sdk" "cmake;${CMAKE_VERSION}" >/dev/null 2>&1
+          set -x
+          sdkmanager --sdk_root="$HOME/android-sdk" "platforms;android-${ANDROID_API_LEVEL}"
+          sdkmanager --sdk_root="$HOME/android-sdk" "build-tools;${BUILD_TOOLS_VERSION}"
+          sdkmanager --sdk_root="$HOME/android-sdk" "ndk;${NDK_VERSION}"
+          sdkmanager --sdk_root="$HOME/android-sdk" "cmake;${CMAKE_VERSION}"
           echo "ANDROID_NDK_HOME=$HOME/android-sdk/ndk/${NDK_VERSION}" >> $GITHUB_ENV
           echo "ANDROID_NDK=$HOME/android-sdk/ndk/${NDK_VERSION}" >> $GITHUB_ENV
-          echo "Installed components:"
-          sdkmanager --sdk_root="$HOME/android-sdk" --list_installed | grep -E "ndk|cmake|platforms|build-tools" || true
+          echo "=== Installed components ==="
+          sdkmanager --sdk_root="$HOME/android-sdk" --list_installed | grep -E "ndk|cmake|platforms|build-tools|platform" || true
+          echo "=== NDK dir ==="
+          ls -la "$HOME/android-sdk/ndk/" || echo "no ndk dir"
 
       # ============ Download native sources (hev-socks5-tunnel + submodules) ============
       - name: Download native sources
+        shell: bash {0}
         run: |
-          set -e
+          set -x
           CPP_DIR=app/src/main/cpp
           rm -rf "$CPP_DIR" "$CPP_DIR.tmp"
           mkdir -p "$CPP_DIR.tmp"
           cd "$CPP_DIR.tmp"
 
-          # hev-socks5-tunnel (main tunnel sources)
           echo ">>> Downloading hev-socks5-tunnel"
           curl -fsSL -o tunnel.zip "https://github.com/heiher/hev-socks5-tunnel/archive/refs/heads/main.zip"
           unzip -q tunnel.zip
           TUNNEL_DIR=$(ls -d hev-socks5-tunnel-* | head -1)
+          echo "Tunnel dir: $TUNNEL_DIR"
           mkdir -p "$CPP_DIR/hev-socks5-tunnel"
           cp -a "$TUNNEL_DIR/." "$CPP_DIR/hev-socks5-tunnel/"
 
-          # lwip
           echo ">>> Downloading lwip"
           curl -fsSL -o lwip.zip "https://github.com/heiher/lwip/archive/refs/heads/main.zip"
           unzip -q lwip.zip
           LWIP_DIR=$(ls -d lwip-* | head -1)
+          echo "Lwip dir: $LWIP_DIR"
           mkdir -p "$CPP_DIR/lwip"
           cp -a "$LWIP_DIR/." "$CPP_DIR/lwip/"
 
-          # hev-task-system
           echo ">>> Downloading hev-task-system"
           curl -fsSL -o tasksys.zip "https://github.com/heiher/hev-task-system/archive/refs/heads/main.zip"
           unzip -q tasksys.zip
           TSYS_DIR=$(ls -d hev-task-system-* | head -1)
+          echo "Task sys dir: $TSYS_DIR"
           mkdir -p "$CPP_DIR/hev-task-system"
           cp -a "$TSYS_DIR/." "$CPP_DIR/hev-task-system/"
 
-          # yaml
           echo ">>> Downloading yaml"
           curl -fsSL -o yaml.zip "https://github.com/heiher/yaml/archive/refs/heads/main.zip"
           unzip -q yaml.zip
           YAML_DIR=$(ls -d yaml-* | head -1)
+          echo "Yaml dir: $YAML_DIR"
           mkdir -p "$CPP_DIR/yaml"
           cp -a "$YAML_DIR/." "$CPP_DIR/yaml/"
 
-          # hev-socks5-core (goes into hev-socks5-tunnel/src/core/)
           echo ">>> Downloading hev-socks5-core"
           curl -fsSL -o core.zip "https://github.com/heiher/hev-socks5-core/archive/refs/heads/main.zip"
           unzip -q core.zip
           CORE_DIR=$(ls -d hev-socks5-core-* | head -1)
+          echo "Core dir: $CORE_DIR"
           mkdir -p "$CPP_DIR/hev-socks5-tunnel/src/core"
           cp -a "$CORE_DIR/." "$CPP_DIR/hev-socks5-tunnel/src/core/"
 
           cd ..
           rm -rf "$CPP_DIR.tmp"
           echo "=== Final cpp structure ==="
-          find "$CPP_DIR" -maxdepth 2 -type d | sort
+          find "$CPP_DIR" -maxdepth 3 -type d | sort
 
       # ============ Cache Gradle ============
       - name: Cache Gradle packages
@@ -150,7 +164,14 @@ jobs:
       # ============ Build Debug APK ============
       - name: Build Debug APK
         if: github.event.inputs.build_type != 'release' || github.event_name != 'workflow_dispatch'
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        shell: bash {0}
+        run: |
+          set -x
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          echo "=== cpp dir before build ==="
+          find app/src/main/cpp -maxdepth 3 -type d | sort
+          ./gradlew assembleDebug --no-daemon --stacktrace
         env:
           ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
           ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
@@ -159,7 +180,10 @@ jobs:
       # ============ Build Release APK ============
       - name: Build Release APK
         if: github.event.inputs.build_type == 'release' && github.event_name == 'workflow_dispatch'
-        run: ./gradlew assembleRelease --no-daemon --stacktrace
+        shell: bash {0}
+        run: |
+          set -x
+          ./gradlew assembleRelease --no-daemon --stacktrace
         env:
           ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
           ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
