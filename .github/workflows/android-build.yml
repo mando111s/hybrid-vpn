@@ -19,9 +19,10 @@ on:
 env:
   JAVA_VERSION: '21'
   GRADLE_VERSION: '8.10'
-  ANDROID_SDK_VERSION: '34'
+  ANDROID_API_LEVEL: '34'
   NDK_VERSION: '26.1.10909125'
   CMAKE_VERSION: '3.22.1'
+  BUILD_TOOLS_VERSION: '34.0.0'
 
 jobs:
   build:
@@ -39,28 +40,36 @@ jobs:
 
       # ============ Setup JDK ============
       - name: Setup JDK ${{ env.JAVA_VERSION }}
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: ${{ env.JAVA_VERSION }}
           cache: 'gradle'
 
-      # ============ Setup Android SDK ============
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v2
-        with:
-          api-level: ${{ env.ANDROID_SDK_VERSION }}
-          ndk-version: ${{ env.NDK_VERSION }}
-          cmake-version: ${{ env.CMAKE_VERSION }}
-
-      # ============ Install NDK ============
-      - name: Install Android NDK
+      # ============ Install Android SDK (command-line tools) ============
+      - name: Install Android SDK command-line tools
         run: |
-          echo "y" | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "ndk;${NDK_VERSION}" >/dev/null 2>&1 || true
-          echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> $GITHUB_ENV
-          echo "ANDROID_NDK=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> $GITHUB_ENV
-          ls ${ANDROID_HOME}/ndk/ || echo "ndk dir empty"
-          ls ${ANDROID_HOME}/cmdline-tools/ || echo "cmdline-tools dir empty"
+          mkdir -p "$HOME/android-sdk/cmdline-tools"
+          cd "$HOME/android-sdk/cmdline-tools"
+          curl -fsSL -o cmdline-tools.zip "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
+          unzip -q cmdline-tools.zip
+          mv cmdline-tools latest
+          rm -f cmdline-tools.zip
+          echo "ANDROID_SDK_ROOT=$HOME/android-sdk" >> $GITHUB_ENV
+          echo "ANDROID_HOME=$HOME/android-sdk" >> $GITHUB_ENV
+          echo "$HOME/android-sdk/cmdline-tools/latest/bin" >> $GITHUB_PATH
+
+      # ============ Install SDK components ============
+      - name: Install Android SDK components
+        run: |
+          echo "y" | sdkmanager --sdk_root="$HOME/android-sdk" "platforms;android-${ANDROID_API_LEVEL}" >/dev/null 2>&1
+          echo "y" | sdkmanager --sdk_root="$HOME/android-sdk" "build-tools;${BUILD_TOOLS_VERSION}" >/dev/null 2>&1
+          echo "y" | sdkmanager --sdk_root="$HOME/android-sdk" "ndk;${NDK_VERSION}" >/dev/null 2>&1
+          echo "y" | sdkmanager --sdk_root="$HOME/android-sdk" "cmake;${CMAKE_VERSION}" >/dev/null 2>&1
+          echo "ANDROID_NDK_HOME=$HOME/android-sdk/ndk/${NDK_VERSION}" >> $GITHUB_ENV
+          echo "ANDROID_NDK=$HOME/android-sdk/ndk/${NDK_VERSION}" >> $GITHUB_ENV
+          echo "Installed components:"
+          sdkmanager --sdk_root="$HOME/android-sdk" --list_installed | grep -E "ndk|cmake|platforms|build-tools" || true
 
       # ============ Download native sources (hev-socks5-tunnel + submodules) ============
       - name: Download native sources
@@ -144,6 +153,7 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon --stacktrace
         env:
           ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
           GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.parallel=true -Dorg.gradle.configureondemand=true"
 
       # ============ Build Release APK ============
@@ -152,6 +162,7 @@ jobs:
         run: ./gradlew assembleRelease --no-daemon --stacktrace
         env:
           ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
           GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.parallel=true -Dorg.gradle.configureondemand=true"
 
       # ============ Run Unit Tests ============
@@ -183,45 +194,49 @@ jobs:
             echo "⚠️  WARNING: app/libs/libbox.aar not found (build separately from sing-box-for-android)"
           fi
 
-      # ============ Upload Debug APK ============
+      # ============ Upload Debug APK (if built) ============
       - name: Upload Debug APK
-        if: always() && github.event.inputs.build_type != 'release'
+        if: always() && github.event.inputs.build_type != 'release' && success()
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 30
           compression-level: 6
+          if-no-files-found: warn
 
-      # ============ Upload Release APK ============
+      # ============ Upload Release APK (if built) ============
       - name: Upload Release APK
-        if: always() && github.event.inputs.build_type == 'release'
+        if: always() && github.event.inputs.build_type == 'release' && success()
         uses: actions/upload-artifact@v4
         with:
           name: app-release
           path: app/build/outputs/apk/release/*.apk
           retention-days: 30
           compression-level: 6
+          if-no-files-found: warn
 
-      # ============ Upload Lint Report ============
+      # ============ Upload Lint Report (if exists) ============
       - name: Upload Lint Report
-        if: always()
+        if: always() && success()
         uses: actions/upload-artifact@v4
         with:
           name: lint-report
           path: app/build/reports/lint-results-debug.html
           retention-days: 7
+          if-no-files-found: warn
 
-      # ============ Upload Test Results ============
+      # ============ Upload Test Results (if exist) ============
       - name: Upload Test Results
-        if: always()
+        if: always() && success()
         uses: actions/upload-artifact@v4
         with:
           name: test-results
           path: app/build/reports/tests/
           retention-days: 7
+          if-no-files-found: warn
 
-      # ============ Summary ============
+      # ============ Build Summary ============
       - name: Build Summary
         if: always()
         run: |
