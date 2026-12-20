@@ -48,12 +48,33 @@ jobs:
 
       # ============ Setup Android SDK ============
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          api-level: ${{ env.ANDROID_API_LEVEL }}
-          ndk: ${{ env.NDK_VERSION }}
-          cmake: ${{ env.CMAKE_VERSION }}
-          build-tools: ${{ env.BUILD_TOOLS_VERSION }}
+        shell: bash {0}
+        run: |
+          set -x
+          SDK_DIR=/usr/local/lib/android/sdk
+
+          # Runner image ships cmdline-tools/16.0; expose it as 'latest' for sdkmanager
+          if [ ! -d "$SDK_DIR/cmdline-tools/latest" ]; then
+            mkdir -p "$SDK_DIR/cmdline-tools"
+            ln -sfn 16.0 "$SDK_DIR/cmdline-tools/latest"
+          fi
+
+          export ANDROID_SDK_ROOT="$SDK_DIR"
+          export PATH="$SDK_DIR/cmdline-tools/latest/bin:$PATH"
+
+          # Accept all SDK licenses (yes answers all prompts)
+          yes | sdkmanager --licenses > /dev/null 2>&1
+
+          # Install required packages. NOTE: do NOT request package 'tools' —
+          # it no longer exists in the SDK repository and makes sdkmanager fail.
+          sdkmanager "platforms;android-${ANDROID_API_LEVEL}"
+          sdkmanager "platform-tools"
+          sdkmanager "build-tools;${BUILD_TOOLS_VERSION}"
+          sdkmanager "ndk;${NDK_VERSION}"
+          sdkmanager "cmake;${CMAKE_VERSION}"
+
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> $GITHUB_ENV
+          echo "ANDROID_NDK_HOME=$SDK_DIR/ndk/${NDK_VERSION}" >> $GITHUB_ENV
 
       # ============ Download native sources (hev-socks5-tunnel + submodules) ============
       - name: Download native sources
