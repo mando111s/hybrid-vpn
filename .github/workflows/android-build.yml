@@ -23,7 +23,6 @@ env:
   NDK_VERSION: '26.1.10909125'
   CMAKE_VERSION: '3.22.1'
   BUILD_TOOLS_VERSION: '34.0.0'
-  CMDLINE_TOOLS_VERSION: '11076708'
 
 jobs:
   build:
@@ -47,42 +46,14 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
           cache: 'gradle'
 
-      # ============ Install Android SDK command-line tools ============
-      - name: Install Android SDK command-line tools
-        shell: bash {0}
-        run: |
-          set -x
-          SDK_ROOT="$HOME/android-sdk"
-          mkdir -p "$SDK_ROOT/cmdline-tools"
-          cd "$SDK_ROOT/cmdline-tools"
-          curl -fsSL -o cmdline-tools.zip "https://dl.google.com/android/repository/commandlinetools-linux-${CMDLINE_TOOLS_VERSION}_latest.zip"
-          ls -la cmdline-tools.zip
-          unzip -o -q cmdline-tools.zip -d latest_tmp
-          mv latest_tmp latest
-          rm -f cmdline-tools.zip
-          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> $GITHUB_ENV
-          echo "ANDROID_HOME=$SDK_ROOT" >> $GITHUB_ENV
-          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> $GITHUB_PATH
-          echo "=== SDK root contents ==="
-          ls -la "$SDK_ROOT"
-          echo "=== cmdline-tools contents ==="
-          ls -la "$SDK_ROOT/cmdline-tools/latest/bin"
-
-      # ============ Install SDK components ============
-      - name: Install Android SDK components
-        shell: bash {0}
-        run: |
-          set -x
-          sdkmanager --sdk_root="$HOME/android-sdk" "platforms;android-${ANDROID_API_LEVEL}"
-          sdkmanager --sdk_root="$HOME/android-sdk" "build-tools;${BUILD_TOOLS_VERSION}"
-          sdkmanager --sdk_root="$HOME/android-sdk" "ndk;${NDK_VERSION}"
-          sdkmanager --sdk_root="$HOME/android-sdk" "cmake;${CMAKE_VERSION}"
-          echo "ANDROID_NDK_HOME=$HOME/android-sdk/ndk/${NDK_VERSION}" >> $GITHUB_ENV
-          echo "ANDROID_NDK=$HOME/android-sdk/ndk/${NDK_VERSION}" >> $GITHUB_ENV
-          echo "=== Installed components ==="
-          sdkmanager --sdk_root="$HOME/android-sdk" --list_installed | grep -E "ndk|cmake|platforms|build-tools|platform" || true
-          echo "=== NDK dir ==="
-          ls -la "$HOME/android-sdk/ndk/" || echo "no ndk dir"
+      # ============ Setup Android SDK ============
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: ${{ env.ANDROID_API_LEVEL }}
+          ndk: ${{ env.NDK_VERSION }}
+          cmake: ${{ env.CMAKE_VERSION }}
+          build-tools: ${{ env.BUILD_TOOLS_VERSION }}
 
       # ============ Download native sources (hev-socks5-tunnel + submodules) ============
       - name: Download native sources
