@@ -40,4 +40,16 @@
     <!-- Traffic Colors -->
     <color name="rx_color">#1976D2</color>  <!-- Blue for download -->
     <color name="tx_color">#388E3C</color>  <!-- Green for upload -->
+
+    <!-- Short color aliases used by drawables -->
+    <color name="primary">@color/md_sys_color_primary</color>
+    <color name="on_primary">@color/md_sys_color_on_primary</color>
+    <color name="secondary">@color/md_sys_color_secondary</color>
+    <color name="on_secondary">@color/md_sys_color_on_secondary</color>
+    <color name="tertiary">@color/md_sys_color_tertiary</color>
+    <color name="on_tertiary">@color/md_sys_color_on_tertiary</color>
+    <color name="error">@color/md_sys_color_error</color>
+    <color name="on_error">@color/md_sys_color_on_error</color>
+    <color name="surface">@color/md_sys_color_surface</color>
+    <color name="on_surface">@color/md_sys_color_on_surface</color>
 </resources>

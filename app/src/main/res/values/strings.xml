@@ -88,10 +88,15 @@
     <string name="notification_stopped">Каскад остановлен</string>
     <string name="notification_error">Ошибка: %s</string>
     <string name="notification_waiting_for_peers">Ожидание пиров Yggdrasil…</string>
+    <string name="notification_starting">Запуск…</string>
+    <string name="notification_starting_cascade">Запуск каскада…</string>
+    <string name="notification_cascade_running">Каскад работает</string>
 
     <!-- Actions -->
     <string name="action_start">Старт</string>
     <string name="action_stop">Стоп</string>
+    <string name="stop">Стоп</string>
+    <string name="stop_cascade">Остановить каскад</string>
     <string name="action_restart">Перезапуск</string>
     <string name="action_save">Сохранить</string>
     <string name="action_cancel">Отмена</string>
@@ -106,4 +111,221 @@
     <string name="ok">ОК</string>
     <string name="loading">Загрузка…</string>
     <string name="none">Нет</string>
+
+    <!-- Quick Settings Tile -->
+    <string name="qs_tile_label">HybridVPN</string>
+    <string name="qs_tile_subtitle_inactive">Неактивно</string>
+
+    <!-- Status -->
+    <string name="status_error">Ошибка: %s</string>
+    <string name="status_connected">Подключено</string>
+    <string name="status_starting_stage">Запуск этапа: %s</string>
+    <string name="status_power_save_idle">Режим энергосбережения</string>
+    <string name="status_stopped">Остановлено</string>
+    <string name="uptime">Время работы: %s</string>
+    <string name="power_save_idle_countdown">Простаивает: %s</string>
+    <string name="rx">RX</string>
+    <string name="tx">TX</string>
+
+    <!-- Cascade -->
+    <string name="cascade_progress">Прогресс каскада</string>
+    <string name="connection_info">Информация о подключении</string>
+    <string name="power_save_mode">Режим энергосбережения</string>
+    <string name="yggdrasil_ip">Yggdrasil IP</string>
+    <string name="not_connected">Не подключено</string>
+    <string name="connected_peers">Подключённые пиры</string>
+    <string name="wake_in">Пробуждение через</string>
+    <string name="start_cascade">Старт каскада</string>
+    <string name="wake_now">Пробудить сейчас</string>
+    <string name="restart_cascade">Перезапуск каскада</string>
+    <string name="yggstack">Yggstack</string>
+    <string name="sing_box">sing-box</string>
+    <string name="socks_tun">SocksTun</string>
+
+    <!-- Diagnostics -->
+    <string name="stage">Этап</string>
+    <string name="healthy">Здоров</string>
+    <string name="unhealthy">Не здоров</string>
+    <string name="unknown">Неизвестно</string>
+
+    <!-- General / About -->
+    <string name="about">О приложении</string>
+    <string name="about_subtitle">Информация о приложении и лицензии</string>
+    <string name="app_version">Версия приложения</string>
+    <string name="version">Версия</string>
+
+    <!-- Settings: General -->
+    <string name="settings">Настройки</string>
+    <string name="settings_general">Общие настройки</string>
+    <string name="boot_autostart">Автозапуск при загрузке</string>
+    <string name="boot_autostart_subtitle">Запускать сервис автоматически при включении устройства</string>
+    <string name="language">Язык</string>
+    <string name="language_subtitle">Выбор языка интерфейса</string>
+    <string name="theme">Тема оформления</string>
+    <string name="theme_subtitle">Светлая, тёмная или системная тема</string>
+    <string name="privacy_policy">Политика конфиденциальности</string>
+    <string name="privacy_policy_subtitle">Познакомиться с политикой конфиденциальности</string>
+    <string name="open_source_licenses">Лицензии с открытым исходным кодом</string>
+    <string name="open_source_licenses_subtitle">Список библиотек и их лицензий</string>
+
+    <!-- Settings: Configuration -->
+    <string name="section_configuration">Конфигурация</string>
+    <string name="peers">Пиры</string>
+    <string name="peers_subtitle">Управление пирами Yggdrasil</string>
+    <string name="private_key">Приватный ключ</string>
+    <string name="private_key_subtitle">Ключ для шифрования соединений</string>
+    <string name="listen_addresses">Адреса прослушивания</string>
+    <string name="listen_addresses_subtitle">Локальные адреса и порты</string>
+    <string name="multicast">Мультикаст</string>
+    <string name="multicast_subtitle">Настройки мультикастовой маршрутизации</string>
+    <string name="proxy_settings">Настройки прокси</string>
+    <string name="proxy_settings_subtitle">SOCKS/HTTP прокси-сервер</string>
+    <string name="port_forwarding">Перенаправление портов</string>
+    <string name="port_forwarding_subtitle">Проброс портов между интерфейсами</string>
+    <string name="peer_selection">Выбор пиров</string>
+    <string name="peer_selection_subtitle">Автоматический или ручной выбор пиров</string>
+    <string name="routing">Маршрутизация</string>
+    <string name="routing_subtitle">Правила маршрутизации трафика</string>
+    <string name="map_dns">Маппинг DNS</string>
+    <string name="map_dns_subtitle">Перенаправление DNS-запросов</string>
+    <string name="mtu">MTU</string>
+    <string name="mtu_subtitle">Размер максимального блока передачи</string>
+    <string name="interface_name">Имя интерфейса</string>
+    <string name="interface_name_subtitle">Имя виртуального сетевого интерфейса</string>
+    <string name="inbounds">Входящие соединения</string>
+    <string name="inbounds_subtitle">Настройка входящих подключений</string>
+    <string name="outbounds">Исходящие соединения</string>
+    <string name="outbounds_subtitle">Настройка исходящих подключений</string>
+    <string name="tun_settings">Настройки TUN</string>
+    <string name="tun_settings_subtitle">Параметры виртуального сетевого интерфейса</string>
+    <string name="tunnel_type">Тип туннеля</string>
+    <string name="tunnel_type_subtitle">Yggstack, sing-box или SocksTun</string>
+    <string name="bypass_local_networks">Обход локальных сетей</string>
+    <string name="bypass_local_networks_subtitle">Не пропускать локальный трафик через VPN</string>
+    <string name="dns_settings">Настройки DNS</string>
+    <string name="dns_settings_subtitle">DNS-серверы для разрешения имён</string>
+
+    <!-- Settings: Profiles -->
+    <string name="section_profiles">Профили</string>
+    <string name="profiles_list">Список профилей</string>
+    <string name="profiles_list_subtitle">Сохранённые конфигурации</string>
+    <string name="create_profile">Создать профиль</string>
+    <string name="create_profile_subtitle">Добавить новый конфигурационный профиль</string>
+    <string name="import_profile">Импорт профиля</string>
+    <string name="import_profile_subtitle">Импортировать профиль из файла</string>
+    <string name="export_profile">Экспорт профиля</string>
+    <string name="export_profile_subtitle">Экспортировать профиль в файл</string>
+    <string name="current_profile">Текущий профиль</string>
+
+    <!-- Settings: sing-box -->
+    <string name="settings_singbox">Настройки sing-box</string>
+    <string name="singbox_details">Детали sing-box</string>
+    <string name="inbounds">Входящие</string>
+    <string name="inbounds_subtitle">Входящие подключения sing-box</string>
+    <string name="outbounds">Исходящие</string>
+    <string name="outbounds_subtitle">Исходящие подключения sing-box</string>
+
+    <!-- Settings: SocksTun -->
+    <string name="settings_sockstun">Настройки SocksTun</string>
+    <string name="tproxy_details">Детали SocksTun</string>
+    <string name="tun_fd">FD интерфейса TUN</string>
+    <string name="socks_server">SOCKS-сервер</string>
+    <string name="socks_server_subtitle">Адрес и порт SOCKS-прокси</string>
+    <string name="socks_auth">Аутентификация SOCKS</string>
+    <string name="socks_auth_subtitle">Логин и пароль для SOCKS</string>
+
+    <!-- Settings: Yggstack -->
+    <string name="settings_yggstack">Настройки Yggstack</string>
+    <string name="yggstack_details">Детали Yggstack</string>
+    <string name="yggdrasil_ip">Yggdrasil IP</string>
+    <string name="peers_connected">Подключённые пиры</string>
+    <string name="power_save_idle">Режим энергосбережения (простой)</string>
+    <string name="idle_countdown">Обратный отсчёт простоя</string>
+
+    <!-- Settings: System -->
+    <string name="section_system">Система</string>
+    <string name="system_info">Информация о системе</string>
+    <string name="system_info_subtitle">Версия Android, устройство, версия приложения</string>
+    <string name="android_version">Версия Android</string>
+    <string name="device">Устройство</string>
+    <string name="network_info">Информация о сети</string>
+    <string name="network_info_subtitle">Текущее сетевое подключение</string>
+
+    <!-- Settings: Diagnostics -->
+    <string name="section_diagnostics">Диагностика</string>
+    <string name="diagnostics">Диагностика</string>
+    <string name="health_checks">Проверки работоспособности</string>
+    <string name="health_check">Проверка работоспособности</string>
+    <string name="health_check_subtitle">Проверить состояние всех компонентов</string>
+    <string name="run_check">Запустить проверку</string>
+    <string name="running">Работает</string>
+    <string name="cascade_status">Статус каскада</string>
+    <string name="tproxy_details">Детали TProxy</string>
+
+    <!-- Settings: Logs -->
+    <string name="section_logs">Логи</string>
+    <string name="settings_logs">Логи приложения</string>
+    <string name="logs">Логи</string>
+    <string name="logs_subtitle">Просмотр и экспорт логов</string>
+    <string name="no_logs">Нет логов</string>
+    <string name="clear_logs">Очистить логи</string>
+    <string name="clear_logs_subtitle">Удалить все сохранённые логи</string>
+    <string name="export_logs">Экспорт логов</string>
+    <string name="export_logs_subtitle">Сохранить логи в файл</string>
+    <string name="logs_enabled">Логи включены</string>
+    <string name="logs_enabled_subtitle">Записывать события в лог-файл</string>
+    <string name="log_level">Уровень логирования</string>
+    <string name="log_level_subtitle">Детализация записываемых сообщений</string>
+    <string name="log_retention">Хранение логов</string>
+    <string name="log_retention_subtitle">Сколько дней хранить логи</string>
+    <string name="view_logs">Просмотреть логи</string>
+    <string name="view_logs_subtitle">Открыть экран с логами</string>
+    <string name="view_all_logs">Все логи</string>
+    <string name="view_all_logs_subtitle">Полный список записей лога</string>
+    <string name="export_diagnostics">Экспорт диагностики</string>
+    <string name="export_diagnostics_subtitle">Сохранить отчёт диагностики</string>
+
+    <!-- Settings: Per-App VPN -->
+    <string name="section_per_app_vpn">Per-App VPN</string>
+    <string name="allowed_apps">Разрешённые приложения</string>
+    <string name="allowed_apps_subtitle">Приложения, трафик которых идёт через VPN</string>
+    <string name="disallowed_apps">Запрещённые приложения</string>
+    <string name="disallowed_apps_subtitle">Приложения, не использующие VPN</string>
+
+    <!-- Settings: About -->
+    <string name="section_about">О приложении</string>
+
+    <!-- Error / status (generic) -->
+    <string name="error">Ошибка</string>
+
+    <!-- Cascade UI -->
+    <string name="cascade_status">Статус каскада</string>
+
+    <!-- Traffic -->
+    <string name="traffic">Трафик</string>
+
+    <!-- Power save -->
+    <string name="power_save">Энергосбережение</string>
+    <string name="power_save_subtitle">Настройки энергосбережения</string>
+
+    <!-- Cascade auto-restart -->
+    <string name="cascade_auto_restart">Автоперезапуск каскада</string>
+    <string name="cascade_auto_restart_subtitle">Автоматически перезапускать каскад при сбое</string>
+
+    <!-- Ping -->
+    <string name="ping_test">Тест пинга</string>
+    <string name="ping_test_subtitle">Проверить связь с удалённым узлом</string>
+
+    <!-- Settings: sections -->
+    <string name="section_advanced">Дополнительно</string>
+    <string name="section_general">Общие</string>
+    <string name="section_settings">Настройки</string>
+    <string name="section_socks_config">Настройки SOCKS</string>
+
+    <!-- Settings: Diagnostics / Port checks / Peers status -->
+    <string name="settings_diagnostics">Диагностика</string>
+    <string name="port_checks">Проверка портов</string>
+    <string name="port_checks_subtitle">Проверка открытия и доступности портов</string>
+    <string name="peers_status">Статус пиров</string>
+    <string name="peers_status_subtitle">Состояние соединений с пирами Yggdrasil</string>
 </resources>
