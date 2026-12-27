@@ -82,6 +82,14 @@ jobs:
         run: |
           set -x
           CPP_DIR=app/src/main/cpp
+
+          # Preserve jni_bridge.c which lives in $CPP_DIR but is NOT part of the downloaded sources.
+          # We wipe $CPP_DIR below, so back it up first and restore it afterward.
+          JNI_BRIDGE_BACKUP="$HOME/jni_bridge.c.bak"
+          if [ -f "$CPP_DIR/jni_bridge.c" ]; then
+            cp "$CPP_DIR/jni_bridge.c" "$JNI_BRIDGE_BACKUP"
+          fi
+
           rm -rf "$CPP_DIR" "$CPP_DIR.tmp"
           mkdir -p "$CPP_DIR.tmp"
           cd "$CPP_DIR.tmp"
@@ -127,9 +135,17 @@ jobs:
           cp -a "$CORE_DIR/." "$CPP_DIR/hev-socks5-tunnel/src/core/"
 
           cd ..
+
+          # Restore jni_bridge.c
+          if [ -f "$JNI_BRIDGE_BACKUP" ]; then
+            mkdir -p "$CPP_DIR"
+            cp "$JNI_BRIDGE_BACKUP" "$CPP_DIR/jni_bridge.c"
+            rm -f "$JNI_BRIDGE_BACKUP"
+          fi
+
           rm -rf "$CPP_DIR.tmp"
           echo "=== Final cpp structure ==="
-          find "$CPP_DIR" -maxdepth 3 -type d | sort
+          find "$CPP_DIR" -maxdepth 3 -type f | sort
 
       # ============ Cache Gradle ============
       - name: Cache Gradle packages
