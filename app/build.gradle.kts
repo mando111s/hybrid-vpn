@@ -122,10 +122,18 @@ android {
 dependencies {
     // ============ Native Libraries ============
     // Yggstack Go AAR (built from yggstack-android/lib/yggstack)
-    implementation(files("libs/yggstack.aar"))
+    // Включается только если файл существует (собирается отдельно, не в этой CI)
+    val yggstackAar = file("libs/yggstack.aar")
+    if (yggstackAar.exists()) {
+        implementation(files(yggstackAar))
+    }
 
     // sing-box libbox AAR (built from sing-box-for-android)
-    implementation(files("libs/libbox.aar"))
+    // Включается только если файл существует (собирается отдельно, не в этой CI)
+    val libboxAar = file("libs/libbox.aar")
+    if (libboxAar.exists()) {
+        implementation(files(libboxAar))
+    }
 
     // SocksTun native library (hev-socks5-tunnel) - built via NDK
     // The .so files are included via jniLibs in sourceSets below
