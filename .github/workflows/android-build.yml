@@ -83,9 +83,13 @@ jobs:
           set -x
           CPP_DIR=app/src/main/cpp
 
-          # Preserve jni_bridge.c which lives in $CPP_DIR but is NOT part of the downloaded sources.
-          # We wipe $CPP_DIR below, so back it up first and restore it afterward.
+          # Preserve files that live in $CPP_DIR but are NOT part of the downloaded sources.
+          # We wipe $CPP_DIR below, so back them up first and restore them afterward.
+          CMAKE_BACKUP="$HOME/CMakeLists.txt.bak"
           JNI_BRIDGE_BACKUP="$HOME/jni_bridge.c.bak"
+          if [ -f "$CPP_DIR/CMakeLists.txt" ]; then
+            cp "$CPP_DIR/CMakeLists.txt" "$CMAKE_BACKUP"
+          fi
           if [ -f "$CPP_DIR/jni_bridge.c" ]; then
             cp "$CPP_DIR/jni_bridge.c" "$JNI_BRIDGE_BACKUP"
           fi
@@ -136,7 +140,12 @@ jobs:
 
           cd ..
 
-          # Restore jni_bridge.c
+          # Restore CMakeLists.txt and jni_bridge.c
+          if [ -f "$CMAKE_BACKUP" ]; then
+            mkdir -p "$CPP_DIR"
+            cp "$CMAKE_BACKUP" "$CPP_DIR/CMakeLists.txt"
+            rm -f "$CMAKE_BACKUP"
+          fi
           if [ -f "$JNI_BRIDGE_BACKUP" ]; then
             mkdir -p "$CPP_DIR"
             cp "$JNI_BRIDGE_BACKUP" "$CPP_DIR/jni_bridge.c"
