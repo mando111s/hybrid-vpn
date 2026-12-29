@@ -81,7 +81,8 @@ jobs:
         shell: bash {0}
         run: |
           set -x
-          CPP_DIR=app/src/main/cpp
+          ROOT_DIR="$PWD"
+          CPP_DIR="$ROOT_DIR/app/src/main/cpp"
 
           # Preserve files that live in $CPP_DIR but are NOT part of the downloaded sources.
           # We wipe $CPP_DIR below, so back them up first and restore them afterward.
@@ -138,7 +139,7 @@ jobs:
           mkdir -p "$CPP_DIR/hev-socks5-tunnel/src/core"
           cp -a "$CORE_DIR/." "$CPP_DIR/hev-socks5-tunnel/src/core/"
 
-          cd ..
+          cd "$ROOT_DIR"
 
           # Restore CMakeLists.txt and jni_bridge.c
           if [ -f "$CMAKE_BACKUP" ]; then
