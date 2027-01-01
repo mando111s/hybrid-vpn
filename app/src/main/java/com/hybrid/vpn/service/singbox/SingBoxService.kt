@@ -57,8 +57,7 @@ import java.util.concurrent.atomic.AtomicInteger
 class SingBoxService : Service() {
 
     override fun attachBaseContext(newBase: Context) {
-        val language = runBlocking { ConfigRepository(newBase).languageFlow.first() }
-        super.attachBaseContext(ConfigRepository.Companion.applyLocale(newBase, language))
+        super.attachBaseContext(newBase)
     }
 
     private val binder = SingBoxBinder()
@@ -690,33 +689,6 @@ data class RuleConfig(
         if (domain.isNotEmpty()) put("domain", domain)
         if (ip_cidr.isNotEmpty()) put("ip_cidr", ip_cidr)
     }
-}
-
-object ConfigRepository {
-    companion object {
-        fun applyLocale(context: Context, language: String): Context = context
-    }
-    fun configFlow: kotlinx.coroutines.flow.Flow<DataSingBoxConfig> = kotlinx.coroutines.flow.flowOf(DataSingBoxConfig(
-        profileName = "default",
-        logLevel = "info",
-        enableSocks = true,
-        socksListen = "127.0.0.1",
-        socksPort = 1080,
-        enableHttp = false,
-        httpListen = "127.0.0.1",
-        httpPort = 8080,
-        enableTun = true,
-        tunAddress = "172.19.0.1/30",
-        tunMtu = 9000,
-        tunAutoRoute = true,
-        tunStrictRoute = true,
-        outbounds = emptyList(),
-        rules = emptyList(),
-        finalOutbound = "direct",
-        dnsServers = listOf("1.1.1.1", "8.8.8.8")
-    ))
-    fun logsEnabledFlow: kotlinx.coroutines.flow.Flow<Boolean> = kotlinx.coroutines.flow.flowOf(true)
-    fun languageFlow: kotlinx.coroutines.flow.Flow<String> = kotlinx.coroutines.flow.flowOf("system")
 }
 
 class PersistentLogger(private val context: Context) {

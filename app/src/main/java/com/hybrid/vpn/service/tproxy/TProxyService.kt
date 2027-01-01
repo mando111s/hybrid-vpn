@@ -45,8 +45,7 @@ import java.util.concurrent.atomic.AtomicInteger
 class TProxyService : VpnService() {
 
     override fun attachBaseContext(newBase: Context) {
-        val language = runBlocking { ConfigRepository(newBase).languageFlow.first() }
-        super.attachBaseContext(ConfigRepository.Companion.applyLocale(newBase, language))
+        super.attachBaseContext(newBase)
     }
 
     private val binder = TProxyBinder()
@@ -515,28 +514,6 @@ class SocksTunConfigParcelable {
         disallowedApps = emptyList(),
         bypassLocalNetworks = true
     )
-}
-
-object ConfigRepository {
-    companion object {
-        fun applyLocale(context: Context, language: String): Context = context
-    }
-    fun socksTunConfigFlow: kotlinx.coroutines.flow.Flow<SocksTunConfig> = kotlinx.coroutines.flow.flowOf(SocksTunConfig(
-        logLevel = "info",
-        interfaceName = "tun0",
-        tunnelType = "tcp",
-        tunnelAddress = "127.0.0.1",
-        tunnelPort = 1080,
-        socksAddress = "127.0.0.1",
-        socksPort = 1080,
-        socksUsername = "",
-        socksPassword = "",
-        mapDnsEnabled = false,
-        mapDnsAddress = "",
-        allowedApps = emptyList(),
-        disallowedApps = emptyList(),
-        bypassLocalNetworks = true
-    ))
 }
 
 class PersistentLogger(private val context: Context) {

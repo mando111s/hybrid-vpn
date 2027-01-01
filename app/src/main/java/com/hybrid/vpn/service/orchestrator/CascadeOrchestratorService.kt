@@ -67,8 +67,7 @@ import java.util.concurrent.TimeUnit
 class CascadeOrchestratorService : Service() {
 
     override fun attachBaseContext(newBase: Context) {
-        val language = runBlocking { ConfigRepository(newBase).languageFlow.first() }
-        super.attachBaseContext(ConfigRepository.Companion.applyLocale(newBase, language))
+        super.attachBaseContext(newBase)
     }
 
     private val binder = CascadeOrchestratorBinder()
@@ -970,89 +969,6 @@ fun DataSingBoxConfig.toAidlConfig(): SingBoxConfig {
         finalOutbound = finalOutbound,
         dnsServers = dnsServers.toTypedArray()
     )
-}
-
-// ConfigRepository additions (stubs)
-object ConfigRepository {
-    companion object {
-        fun applyLocale(context: Context, language: String): Context = context
-    }
-    fun yggstackConfigFlow: kotlinx.coroutines.flow.Flow<DataYggstackConfig> = kotlinx.coroutines.flow.flowOf(DataYggstackConfig(
-        peers = emptyList(),
-        disabledPeers = emptyList(),
-        privateKey = "",
-        listenEntries = emptyList(),
-        listenEnabled = false,
-        multicastBeacon = false,
-        multicastListen = false,
-        multicastInterface = "",
-        proxyEnabled = false,
-        socksEnabled = false,
-        socksProxy = "",
-        httpEnabled = false,
-        httpProxy = "",
-        dnsServer = "",
-        dnsServer2 = "",
-        pacEnabled = false,
-        pacPort = 0,
-        pacIp = "",
-        pacAllTraffic = false,
-        logLevel = "error",
-        forwardEnabled = false,
-        forwardMappings = emptyList(),
-        exposeEnabled = false,
-        exposeMappings = emptyList(),
-        peerSelectionMode = PeerSelectionMode.ALL,
-        maxBackoffEnabled = true,
-        maxBackoff = 5,
-        powerSaveEnabled = false,
-        powerSaveIdleTimeoutSeconds = 60,
-        powerSaveSleepOnPortsIdle = false
-    ))
-    fun singBoxConfigFlow: kotlinx.coroutines.flow.Flow<DataSingBoxConfig> = kotlinx.coroutines.flow.flowOf(DataSingBoxConfig(
-        profileName = "default",
-        logLevel = "info",
-        enableSocks = true,
-        socksListen = "127.0.0.1",
-        socksPort = 1080,
-        enableHttp = false,
-        httpListen = "127.0.0.1",
-        httpPort = 8080,
-        enableTun = true,
-        tunAddress = "172.19.0.1/30",
-        tunMtu = 9000,
-        tunAutoRoute = true,
-        tunStrictRoute = true,
-        outbounds = emptyList(),
-        rules = emptyList(),
-        finalOutbound = "direct",
-        dnsServers = listOf("1.1.1.1", "8.8.8.8")
-    ))
-    fun socksTunConfigFlow: kotlinx.coroutines.flow.Flow<SocksTunConfig> = kotlinx.coroutines.flow.flowOf(SocksTunConfig(
-        logLevel = "info",
-        interfaceName = "tun0",
-        tunnelType = "tcp",
-        tunnelAddress = "127.0.0.1",
-        tunnelPort = 1080,
-        socksAddress = "127.0.0.1",
-        socksPort = 1080,
-        socksUsername = "",
-        socksPassword = "",
-        mapDnsEnabled = false,
-        mapDnsAddress = "",
-        allowedApps = emptyList(),
-        disallowedApps = emptyList(),
-        bypassLocalNetworks = true
-    ))
-    fun generalSettingsFlow: kotlinx.coroutines.flow.Flow<GeneralSettings> = kotlinx.coroutines.flow.flowOf(GeneralSettings(
-        bootAutostart = false,
-        language = "system",
-        theme = "system",
-        logsEnabled = true,
-        cascadeAutoRestart = true
-    ))
-    fun logsEnabledFlow: kotlinx.coroutines.flow.Flow<Boolean> = kotlinx.coroutines.flow.flowOf(true)
-    fun languageFlow: kotlinx.coroutines.flow.Flow<String> = kotlinx.coroutines.flow.flowOf("system")
 }
 
 class PersistentLogger(private val context: Context) {

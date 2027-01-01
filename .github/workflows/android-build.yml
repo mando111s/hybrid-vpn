@@ -80,7 +80,7 @@ jobs:
       - name: Download native sources
         shell: bash {0}
         run: |
-          set -x
+          set -euo pipefail
           ROOT_DIR="$PWD"
           CPP_DIR="$ROOT_DIR/app/src/main/cpp"
 
@@ -140,6 +140,18 @@ jobs:
           cp -a "$CORE_DIR/." "$CPP_DIR/hev-socks5-tunnel/src/core/"
 
           cd "$ROOT_DIR"
+
+          # Verify that the downloaded sources actually landed in CPP_DIR
+          for DIR in hev-socks5-tunnel lwip hev-task-system yaml; do
+            if [ ! -d "$CPP_DIR/$DIR" ] || [ -z "$(find "$CPP_DIR/$DIR" -name '*.c' | head -1)" ]; then
+              echo "❌ ERROR: $CPP_DIR/$DIR is missing or contains no .c files"
+              exit 1
+            fi
+          done
+          if [ -z "$(find "$CPP_DIR/hev-socks5-tunnel/src/core" -name '*.c' 2>/dev/null | head -1)" ]; then
+            echo "❌ ERROR: $CPP_DIR/hev-socks5-tunnel/src/core is missing or contains no .c files"
+            exit 1
+          fi
 
           # Restore CMakeLists.txt and jni_bridge.c
           if [ -f "$CMAKE_BACKUP" ]; then
